@@ -1,5 +1,5 @@
 .vercel
+.npm-cache
 *.log
 Thumbs.db
 .DS_Store
-
