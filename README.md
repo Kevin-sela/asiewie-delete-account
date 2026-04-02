@@ -4,15 +4,10 @@ Minimal static page you can deploy to Vercel that posts to your delete-account e
 
 ## 1) Set your real endpoint
 
-Edit `index.html` and replace this value:
+This repo is designed for Google Play’s “web link resource” requirement for account deletion requests.
 
-- `https://your-backend.com/account`
-
-This page calls:
-
-- `DELETE /account`
-- Required header: `Authorization: Bearer <access_token>`
-- Body: none
+The public web page lets users request deletion via email to `support@asiewieservices.com`, so users can
+request deletion even if they’ve uninstalled the app.
 
 ## 2) Create a remote GitHub repo (recommended)
 

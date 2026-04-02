@@ -223,6 +223,25 @@
         color: var(--text);
       }
 
+      textarea {
+        width: 100%;
+        box-sizing: border-box;
+        font-size: 16px;
+        padding: 12px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        outline: none;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        resize: vertical;
+        min-height: 92px;
+      }
+
+      textarea:focus {
+        border-color: var(--focus);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+      }
+
       .status {
         margin-top: 14px;
         padding: 12px 12px;
@@ -332,28 +351,30 @@
         <div>
           <h1>Delete your account</h1>
           <p>
-            Enter the email address associated with your account. This will submit a deletion request to
-            our backend.
+            You can delete your account and associated data either in the app (recommended) or by sending
+            a request from this page.
           </p>
 
           <div class="card">
             <form
               id="deleteForm"
-              action="https://your-backend.com/account"
+              action="#"
             >
               <div class="field">
-                <label for="token">Access token</label>
-                <input
-                  id="token"
-                  type="password"
-                  autocomplete="off"
-                  inputmode="text"
-                  placeholder="Paste your JWT access token"
-                  required
-                />
+                <label for="email">Registered email</label>
+                <input id="email" type="email" name="email" placeholder="name@example.com" required />
                 <div class="hint">
-                  This endpoint requires <code>Authorization: Bearer &lt;access_token&gt;</code>.
+                  Use the email address associated with your Asiewie Services account.
                 </div>
+              </div>
+
+              <div class="field">
+                <label for="notes">Notes (optional)</label>
+                <textarea
+                  id="notes"
+                  name="notes"
+                  placeholder="Anything we should know (e.g., cannot access the app, changed phone, etc.)"
+                ></textarea>
               </div>
 
               <label class="check">
@@ -364,15 +385,12 @@
               </label>
 
               <div class="row">
-                <button class="danger" id="submitBtn" type="submit" disabled>Delete my account</button>
-                <button class="secondary" type="button" id="copyEndpoint">Copy endpoint</button>
+                <button class="danger" id="submitBtn" type="submit" disabled>
+                  Request account deletion
+                </button>
+                <button class="secondary" type="button" id="emailSupport">Email support instead</button>
               </div>
             </form>
-
-            <div class="small">
-              Endpoint used by this page (replace it in <span class="endpoint" id="endpointText"></span>):
-            </div>
-            <div class="endpoint" id="endpointValue"></div>
 
             <div class="status" id="status" role="status" aria-live="polite"></div>
 
@@ -384,11 +402,11 @@
         </div>
 
         <aside class="callout">
-          <h2>What happens next</h2>
+          <h2>In-app option (recommended)</h2>
           <ul>
-            <li>Your browser will open a new tab to submit the request.</li>
-            <li>If the email is found, your account data will be deleted per the backend policy.</li>
-            <li>If you need help, contact support and include your registered email.</li>
+            <li>Open the app → Settings → Account → Delete account.</li>
+            <li>Confirm the deletion when prompted.</li>
+            <li>If you can’t access the app, use the request form on this page.</li>
           </ul>
         </aside>
       </div>
@@ -402,22 +420,18 @@
     <script>
       (function () {
         const form = document.getElementById("deleteForm");
-        const endpointValue = document.getElementById("endpointValue");
-        const endpointText = document.getElementById("endpointText");
-        const copyButton = document.getElementById("copyEndpoint");
         const confirmDelete = document.getElementById("confirmDelete");
         const submitBtn = document.getElementById("submitBtn");
-        const tokenInput = document.getElementById("token");
+        const emailInput = document.getElementById("email");
+        const notesInput = document.getElementById("notes");
         const statusEl = document.getElementById("status");
+        const emailSupportBtn = document.getElementById("emailSupport");
         const year = document.getElementById("year");
 
-        const action = form.getAttribute("action") || "";
-        endpointValue.textContent = action;
-        endpointText.textContent = action;
         year.textContent = String(new Date().getFullYear());
 
         function updateSubmitState() {
-          submitBtn.disabled = !confirmDelete.checked || !tokenInput.value.trim();
+          submitBtn.disabled = !confirmDelete.checked || !emailInput.value.trim();
         }
 
         function setStatus(kind, message) {
@@ -426,67 +440,50 @@
         }
 
         confirmDelete.addEventListener("change", updateSubmitState);
-        tokenInput.addEventListener("input", updateSubmitState);
+        emailInput.addEventListener("input", updateSubmitState);
         updateSubmitState();
+
+        function buildMailto() {
+          const email = emailInput.value.trim();
+          const notes = notesInput.value.trim();
+          const subject = "Account deletion request - Asiewie Services";
+          const lines = [
+            "Hello Asiewie Services Support,",
+            "",
+            "Please delete my Asiewie Services account and associated data.",
+            "",
+            "Registered email: " + (email || "(not provided)"),
+            notes ? "" : "",
+            notes ? "Notes: " + notes : "",
+            "",
+            "Thank you.",
+          ].filter(Boolean);
+          const body = lines.join("\n");
+          return (
+            "mailto:support@asiewieservices.com" +
+            "?subject=" +
+            encodeURIComponent(subject) +
+            "&body=" +
+            encodeURIComponent(body)
+          );
+        }
 
         form.addEventListener("submit", async function (e) {
           e.preventDefault();
 
-          const token = tokenInput.value.trim();
-          if (!token) return;
+          if (!confirmDelete.checked) return;
+          const email = emailInput.value.trim();
+          if (!email) return;
 
-          setStatus("pending", "Submitting deletion request…");
-          submitBtn.disabled = true;
-
-          try {
-            const res = await fetch(action, {
-              method: "DELETE",
-              headers: {
-                Authorization: "Bearer " + token,
-              },
-            });
-
-            if (res.ok) {
-              setStatus("ok", "Account deleted successfully.");
-              tokenInput.value = "";
-              confirmDelete.checked = false;
-              updateSubmitState();
-              return;
-            }
-
-            let detail = "";
-            try {
-              const data = await res.json();
-              if (data && typeof data === "object") {
-                detail =
-                  data.detail || data.title || data.message || JSON.stringify(data).slice(0, 300);
-              }
-            } catch (_) {}
-
-            const msg =
-              "Delete failed (" +
-              res.status +
-              ")." +
-              (detail ? " " + detail : " Check your token and try again.");
-            setStatus("err", msg);
-            updateSubmitState();
-          } catch (err) {
-            setStatus(
-              "err",
-              "Network error. If your API doesn’t allow cross-origin requests, host this page on the same domain as the API."
-            );
-            updateSubmitState();
-          }
+          setStatus(
+            "ok",
+            "Opening your email app to send the deletion request to support@asiewieservices.com…"
+          );
+          window.location.href = buildMailto();
         });
 
-        copyButton.addEventListener("click", async function () {
-          try {
-            await navigator.clipboard.writeText(action);
-            copyButton.textContent = "Copied";
-            setTimeout(() => (copyButton.textContent = "Copy endpoint"), 1200);
-          } catch (e) {
-            window.prompt("Copy the endpoint:", action);
-          }
+        emailSupportBtn.addEventListener("click", function () {
+          window.location.href = buildMailto();
         });
       })();
     </script>
