@@ -9,6 +9,9 @@ This repo is designed for Google Play’s “web link resource” requirement fo
 The public web page lets users request deletion via email to `support@asiewieservices.com`, so users can
 request deletion even if they’ve uninstalled the app.
 
+The same deployed URL also includes a **Privacy policy** section you can use for the Play Console privacy
+policy link.
+
 ## 2) Create a remote GitHub repo (recommended)
 
 From this folder:

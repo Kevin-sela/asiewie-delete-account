@@ -75,6 +75,22 @@
         padding: 16px 0;
       }
 
+      nav a {
+        color: var(--muted);
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 13px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+      }
+
+      nav a:hover {
+        color: var(--text);
+        border-color: var(--border);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
       .brand {
         display: inline-flex;
         gap: 10px;
@@ -121,6 +137,15 @@
         padding: 20px;
         margin-top: 18px;
         box-shadow: var(--shadow);
+      }
+
+      .sectionTitle {
+        font-size: 18px;
+        margin: 0 0 10px 0;
+      }
+
+      .sectionCard {
+        margin-top: 16px;
       }
 
       .grid {
@@ -178,6 +203,25 @@
       }
 
       input[type="email"]:focus {
+        border-color: var(--focus);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+      }
+
+      textarea {
+        width: 100%;
+        box-sizing: border-box;
+        font-size: 16px;
+        padding: 12px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        outline: none;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        resize: vertical;
+        min-height: 92px;
+      }
+
+      textarea:focus {
         border-color: var(--focus);
         box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
       }
@@ -341,7 +385,10 @@
       <div class="wrap">
         <div class="topbar">
           <div class="brand"><span class="badge">A</span> Asiewie Services</div>
-          <div class="small" style="margin: 0">Account deletion</div>
+          <nav aria-label="Page">
+            <a href="#delete">Delete account</a>
+            <a href="#privacy">Privacy policy</a>
+          </nav>
         </div>
       </div>
     </header>
@@ -349,7 +396,7 @@
     <main>
       <div class="grid">
         <div>
-          <h1>Delete your account</h1>
+          <h1 id="delete">Delete your account</h1>
           <p>
             You can delete your account and associated data either in the app (recommended) or by sending
             a request from this page.
@@ -404,17 +451,55 @@
         <aside class="callout">
           <h2>In-app option (recommended)</h2>
           <ul>
-            <li>Open the app → Settings → Account → Delete account.</li>
+            <li>Open the app -> Settings -> Account -> Delete account.</li>
             <li>Confirm the deletion when prompted.</li>
-            <li>If you can’t access the app, use the request form on this page.</li>
+            <li>If you can't access the app, use the request form on this page.</li>
           </ul>
         </aside>
       </div>
+      
+      <section id="privacy" class="card sectionCard" aria-label="Privacy policy">
+        <h2 class="sectionTitle">Privacy policy</h2>
+        <p class="small" style="margin-top: 0">Last updated: April 2, 2026</p>
+
+        <p>
+          Asiewie Services respects your privacy. This policy explains what information we collect, how we
+          use it, and your choices.
+        </p>
+
+        <p>
+          <strong>Information we collect.</strong> Depending on how you use the app, we may collect account
+          information (such as your email), and technical information needed to operate the service (such
+          as device/app details and logs).
+        </p>
+
+        <p>
+          <strong>How we use information.</strong> We use information to provide and improve the service,
+          communicate with you, keep accounts secure, and comply with legal obligations.
+        </p>
+
+        <p>
+          <strong>Sharing.</strong> We don't sell your personal information. We may share information with
+          service providers that help us operate the app (for example hosting and analytics) and when
+          required by law.
+        </p>
+
+        <p>
+          <strong>Account deletion.</strong> You can request deletion in the app (Settings -> Account ->
+          Delete account) or from this page. Once processed, your account and associated data are removed
+          according to our retention practices.
+        </p>
+
+        <p>
+          <strong>Contact.</strong> If you have questions or requests, contact
+          <a href="mailto:support@asiewieservices.com">support@asiewieservices.com</a>.
+        </p>
+      </section>
     </main>
 
     <footer>
-      © <span id="year"></span> Asiewie Services. If you did not request account deletion, do not submit
-      this form.
+      © <span id="year"></span> Asiewie Services. <a href="#privacy">Privacy policy</a>. If you did not
+      request account deletion, do not submit this form.
     </footer>
 
     <script>
