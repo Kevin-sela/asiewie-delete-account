@@ -6,7 +6,13 @@ Minimal static page you can deploy to Vercel that posts to your delete-account e
 
 Edit `index.html` and replace this value:
 
-- `https://your-backend.com/api/delete-account`
+- `https://your-backend.com/account`
+
+This page calls:
+
+- `DELETE /account`
+- Required header: `Authorization: Bearer <access_token>`
+- Body: none
 
 ## 2) Create a remote GitHub repo (recommended)
 

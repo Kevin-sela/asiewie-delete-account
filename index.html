@@ -202,6 +202,56 @@
         line-height: 1.4;
       }
 
+      .field {
+        margin-top: 12px;
+      }
+
+      .hint {
+        margin-top: 8px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .hint code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+          "Courier New", monospace;
+        font-size: 12px;
+        padding: 2px 6px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+      }
+
+      .status {
+        margin-top: 14px;
+        padding: 12px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: rgba(0, 0, 0, 0.05);
+        color: var(--muted);
+        line-height: 1.4;
+        display: none;
+      }
+
+      .status.ok {
+        display: block;
+        border-color: rgba(34, 197, 94, 0.35);
+        background: rgba(34, 197, 94, 0.10);
+        color: var(--text);
+      }
+
+      .status.err {
+        display: block;
+        border-color: rgba(239, 68, 68, 0.35);
+        background: rgba(239, 68, 68, 0.10);
+        color: var(--text);
+      }
+
+      .status.pending {
+        display: block;
+      }
+
       .row {
         display: flex;
         gap: 12px;
@@ -289,13 +339,22 @@
           <div class="card">
             <form
               id="deleteForm"
-              action="https://your-backend.com/api/delete-account"
-              method="POST"
-              target="_blank"
-              rel="noreferrer"
+              action="https://your-backend.com/account"
             >
-              <label for="email">Registered email</label>
-              <input id="email" type="email" name="email" placeholder="name@example.com" required />
+              <div class="field">
+                <label for="token">Access token</label>
+                <input
+                  id="token"
+                  type="password"
+                  autocomplete="off"
+                  inputmode="text"
+                  placeholder="Paste your JWT access token"
+                  required
+                />
+                <div class="hint">
+                  This endpoint requires <code>Authorization: Bearer &lt;access_token&gt;</code>.
+                </div>
+              </div>
 
               <label class="check">
                 <input id="confirmDelete" type="checkbox" required />
@@ -314,6 +373,8 @@
               Endpoint used by this page (replace it in <span class="endpoint" id="endpointText"></span>):
             </div>
             <div class="endpoint" id="endpointValue"></div>
+
+            <div class="status" id="status" role="status" aria-live="polite"></div>
 
             <p class="small" style="margin-top: 14px">
               Questions? Email
@@ -346,6 +407,8 @@
         const copyButton = document.getElementById("copyEndpoint");
         const confirmDelete = document.getElementById("confirmDelete");
         const submitBtn = document.getElementById("submitBtn");
+        const tokenInput = document.getElementById("token");
+        const statusEl = document.getElementById("status");
         const year = document.getElementById("year");
 
         const action = form.getAttribute("action") || "";
@@ -354,11 +417,67 @@
         year.textContent = String(new Date().getFullYear());
 
         function updateSubmitState() {
-          submitBtn.disabled = !confirmDelete.checked;
+          submitBtn.disabled = !confirmDelete.checked || !tokenInput.value.trim();
+        }
+
+        function setStatus(kind, message) {
+          statusEl.className = "status " + kind;
+          statusEl.textContent = message;
         }
 
         confirmDelete.addEventListener("change", updateSubmitState);
+        tokenInput.addEventListener("input", updateSubmitState);
         updateSubmitState();
+
+        form.addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const token = tokenInput.value.trim();
+          if (!token) return;
+
+          setStatus("pending", "Submitting deletion request…");
+          submitBtn.disabled = true;
+
+          try {
+            const res = await fetch(action, {
+              method: "DELETE",
+              headers: {
+                Authorization: "Bearer " + token,
+              },
+            });
+
+            if (res.ok) {
+              setStatus("ok", "Account deleted successfully.");
+              tokenInput.value = "";
+              confirmDelete.checked = false;
+              updateSubmitState();
+              return;
+            }
+
+            let detail = "";
+            try {
+              const data = await res.json();
+              if (data && typeof data === "object") {
+                detail =
+                  data.detail || data.title || data.message || JSON.stringify(data).slice(0, 300);
+              }
+            } catch (_) {}
+
+            const msg =
+              "Delete failed (" +
+              res.status +
+              ")." +
+              (detail ? " " + detail : " Check your token and try again.");
+            setStatus("err", msg);
+            updateSubmitState();
+          } catch (err) {
+            setStatus(
+              "err",
+              "Network error. If your API doesn’t allow cross-origin requests, host this page on the same domain as the API."
+            );
+            updateSubmitState();
+          }
+        });
 
         copyButton.addEventListener("click", async function () {
           try {
